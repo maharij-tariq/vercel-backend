@@ -22,8 +22,8 @@ export const loginData = async (req, res) => {
     const isProd = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
 res.cookie("token", token, {
   httpOnly: true,
-  secure: isProd,                // Vercel HTTPS par true, local HTTP par false
-  sameSite: isProd ? "none" : "lax", // Cross-origin HTTPS ke liye "none"
+  secure: isProd,            
+  sameSite: isProd ? "none" : "lax",
   path: "/",
   maxAge: 15 * 60 * 1000,
 });

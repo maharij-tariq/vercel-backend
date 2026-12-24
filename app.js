@@ -14,10 +14,12 @@ import cookieParser from 'cookie-parser';
 dotenv.config();
 
 const app = express();
-
 const allowedOrigins = [
   'http://localhost:5173',
-];
+  'https://vercel-fronted-pi.vercel.app',
+  process.env.CLIENT_URL,
+].filter(Boolean);
+
 
 // Middleware
 app.use(cors({
