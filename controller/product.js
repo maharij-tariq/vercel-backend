@@ -46,28 +46,46 @@ export const getProductById = async (req, res) => {
 
 export const getData = async (req, res) => {
   try {
-    const{search, category} = req.query;
+    const search = (req.query.search || "").trim();
+    const category = (req.query.category || "").trim();
+
     const filter = {};
-    if(search){
-      filter.title = {$regex: search , $options: 'i'}
-      filter.category = {$regex:search,$options:'i'}
+    const conditions = [];
+
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      conditions.push({
+        $or: [
+          { title: { $regex: escapedSearch, $options: "i" } },
+          { category: { $regex: escapedSearch, $options: "i" } },
+        ],
+      });
     }
-    if(category){
-        filter.category = category
+
+    if (category && category.toLowerCase() !== "all") {
+      conditions.push({ category });
     }
-    const product = await productModel.find(filter).sort({ iscreated: 1 });
-    if (!product) {
-      res.status(404).json({ success: false, message: "product not found" });
+
+    if (conditions.length > 0) {
+      filter.$and = conditions;
     }
-    res
-      .status(200)
-      .json({ success: true, message: "Product Fetch successfully", product });
+
+    const product = await productModel.find(filter).sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      message: "Product Fetch successfully",
+      product,
+    });
   } catch (error) {
-    res
-      .status(500)
-      .json({ success: false, message: "Server Error", error: error.message });
+    console.error("getData error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server Error",
+    });
   }
 };
+
 
 export const updateData = async (req, res) => {
   try {
