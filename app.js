@@ -55,7 +55,9 @@ const startServer = async () => {
 
   } catch (error) {
     console.error('Database connection failed:', error.message);
-    process.exit(1);
+       if (!process.env.VERCEL) {
+      process.exit(1);
+    }
   }
 };
 
